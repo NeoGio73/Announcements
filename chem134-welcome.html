@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to CHEM134 General Chemistry II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #041E42;          /* APUS navy */
+    --ink-soft: #0B2B5A;
+    --glass: #EDEDED;        /* APUS light gray */
+    --paper: #FFFFFF;
+    --copper: #00599A;       /* APUS blue */
+    --copper-light: #D3F3F8;
+    --sodium: #FFC600;       /* APUS gold */
+    --cyan: #05C3DE;         /* APUS cyan */
+    --text: #253043;
+    --muted: #586375;
+    --line: #D2D6DB;
+    --on-ink: #E9EFF6;
+    --on-ink-muted: #A9BACF;
+    --display: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Literata", Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--glass);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  a { color: var(--copper); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+
+  :focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { width: min(100% - 40px, 760px); margin-inline: auto; }
+  .wrap-wide { width: min(100% - 40px, 1120px); margin-inline: auto; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background-color: var(--ink);
+    color: var(--on-ink);
+    padding: 44px 0 48px;
+  }
+  .hero :focus-visible { outline-color: var(--sodium); }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    gap: 48px;
+    align-items: center;
+  }
+
+  .course-id {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    color: var(--on-ink-muted);
+    margin: 0 0 14px;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0 0 16px;
+  }
+  .hero h1 .lead-in {
+    display: block;
+    font-weight: 400;
+    font-size: 0.55em;
+    letter-spacing: 0;
+    color: var(--on-ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .hero .sub {
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--on-ink);
+    margin: 0 0 24px;
+    max-width: 48ch;
+  }
+
+  .btn-chat {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--sodium);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 17px;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 999px;
+    transition: background-color 0.15s ease;
+  }
+  .btn-chat:hover { background: #FFD43F; color: var(--ink); }
+  .btn-chat svg { flex: none; }
+  .btn-chat[hidden] { display: none; }
+
+  .hero .reply-note {
+    font-family: var(--display);
+    font-size: 15px;
+    color: var(--on-ink-muted);
+    margin: 14px 0 0;
+  }
+
+  /* Molecule viewer */
+  .viewer {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 16px 16px;
+  }
+  .viewer h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--on-ink-muted);
+    margin: 0 0 4px;
+    letter-spacing: 0;
+  }
+  .viewer canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 240px;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 14px;
+  }
+  .viewer canvas:active { cursor: grabbing; }
+
+  .mol-caption { font-family: var(--display); }
+  .mol-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 4px 0 2px;
+  }
+  .mol-formula {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #fff;
+  }
+  .mol-formula sub { font-size: 0.6em; vertical-align: -0.25em; line-height: 0; }
+  .mol-key { font-size: 13.5px; line-height: 1.35; color: var(--on-ink-muted); margin: 6px 0 10px; }
+  .mol-key sup, .mol-facts sup, .mol-facts sub { font-size: 0.72em; line-height: 0; }
+  .mol-name { font-size: 15px; color: var(--on-ink-muted); }
+  .mol-shape { font-size: 16px; font-weight: 600; color: var(--cyan); margin: 0 0 8px; }
+
+  .mol-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .mol-facts div { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 7px; }
+  .mol-facts dt { color: var(--on-ink-muted); }
+  .mol-facts dd { margin: 2px 0 0; color: #fff; font-weight: 600; }
+
+  .mol-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-family: var(--display);
+    font-size: 13.5px;
+    color: var(--on-ink-muted);
+  }
+  .mol-controls button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: transparent;
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .mol-controls button:hover { background: rgba(255,255,255,0.1); }
+  .mol-count { min-width: 3.5em; }
+  .mol-hint { margin-left: auto; text-align: right; }
+
+  /* ---------- Body ---------- */
+  main { padding: 56px 0 24px; }
+
+  .letter p { margin: 0 0 1.1em; max-width: 66ch; }
+  .letter .lede { font-size: 19px; line-height: 1.65; color: var(--ink); }
+
+  main h2 {
+    font-family: var(--display);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    margin: 56px 0 16px;
+  }
+  main p { max-width: 66ch; }
+
+  .tips { list-style: none; padding: 0; margin: 8px 0 0; max-width: 66ch; }
+  .tips li {
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 10px;
+  }
+  .tips li::before {
+    content: "";
+    position: absolute;
+    left: 8px; top: 0.7em;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--copper);
+  }
+
+  /* Contact */
+  .contact {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ink);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px 32px;
+    align-items: center;
+  }
+  .contact p { margin: 0; }
+  .contact p + p { margin-top: 8px; color: var(--muted); font-size: 16px; }
+  .contact .btn-chat { background: var(--ink); color: #fff; }
+  .contact .btn-chat:hover { background: var(--ink-soft); color: #fff; }
+
+  /* Weekly steps (a real sequence, so numbered) */
+  .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .steps li:last-child { border-bottom: 1px solid var(--line); }
+  .steps li::before {
+    content: counter(step);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.1;
+    color: var(--copper);
+    grid-row: span 2;
+  }
+  .steps h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .steps p { margin: 0; }
+  .caps { letter-spacing: 0.04em; font-weight: 600; font-size: 0.92em; }
+
+  /* Checklist */
+  .checklist {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 22px 20px;
+  }
+  .checklist ul { list-style: none; margin: 0; padding: 0; }
+  .checklist li { border-bottom: 1px solid #E6E8EB; }
+  .checklist label {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .checklist input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 20px; height: 20px;
+    margin: 5px 0 0;
+    border: 2px solid #9AA8B8;
+    border-radius: 4px;
+    background: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .checklist input::after {
+    content: "";
+    width: 6px; height: 11px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+    opacity: 0;
+  }
+  .checklist input:checked { background: var(--copper); border-color: var(--copper); }
+  .checklist input:checked::after { opacity: 1; }
+  .checklist input:checked + span { color: var(--muted); }
+
+  .progress { margin-top: 18px; font-family: var(--display); font-size: 15px; color: var(--muted); }
+  .bar { height: 8px; background: #E3E5E8; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--copper); border-radius: inherit; transition: width 0.3s ease; }
+  .done-msg { color: var(--copper); font-weight: 600; }
+
+  /* Sign-off */
+  .signoff { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .signoff p { margin: 0 0 0.8em; }
+  .signature {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: 0;
+    color: var(--ink);
+    margin-top: 18px !important;
+  }
+
+  footer { height: 48px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    .hero { padding: 44px 0 52px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero .sub { max-width: none; }
+    .viewer canvas { max-height: 240px; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .letter .lede { font-size: 19px; }
+    main h2 { font-size: 24px; margin-top: 48px; }
+    .contact { grid-template-columns: 1fr; padding: 24px 22px; }
+    .mol-hint { display: none; }
+    .steps li { grid-template-columns: 32px minmax(0, 1fr); }
+    .steps li::before { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap-wide hero-grid">
+    <div class="hero-copy">
+      <p class="course-id">CHEM134</p>
+      <h1><span class="lead-in">Welcome to</span>General Chemistry&nbsp;II</h1>
+      <p class="sub">Eight weeks online with Professor John Picione.</p>
+      <a class="btn-chat" target="_blank" rel="noopener" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        Open 1:1 Chat with Prof
+      </a>
+      <p class="reply-note"><span id="chat-note">Message me any time through 1:1 Chat with Prof. </span>I typically reply within 24 hours.</p>
+    </div>
+
+    <section class="viewer" aria-labelledby="viewer-title">
+      <h2 id="viewer-title">Acids and bases</h2>
+      <canvas id="mol" tabindex="0" role="img" aria-label="Rotating 3D model of a molecule"></canvas>
+      <div class="mol-caption" id="mol-caption">
+        <p class="mol-key" id="mol-key">Gold H: the acidic proton</p>
+        <div class="mol-title">
+          <span class="mol-formula" id="mol-formula">HCl</span>
+          <span class="mol-name" id="mol-name">hydrochloric acid</span>
+        </div>
+        <p class="mol-shape" id="mol-kind">Strong acid</p>
+        <dl class="mol-facts" id="mol-facts"></dl>
+      </div>
+      <div class="mol-controls">
+        <button type="button" id="mol-prev" aria-label="Previous molecule">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="mol-next" aria-label="Next molecule">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="mol-count" id="mol-count">1 of 7</span>
+        <span class="mol-hint">Drag to turn the molecule</span>
+      </div>
+    </section>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="letter" aria-label="Welcome message">
+    <p class="lede">Welcome to General Chemistry II. My name is Professor John Picione, and I will be your instructor for the next eight weeks.</p>
+    <p>I am looking forward to our time together. This course picks up where General Chemistry I left off. Over these eight weeks we will work through solutions, reaction rates, equilibrium, acids and bases, thermodynamics, electrochemistry, and nuclear chemistry. Chemistry can be complex at times, but know that I will always do my best to help you along the way. Please never hesitate to reach out to me.</p>
+  </section>
+
+  <section aria-labelledby="pace-title">
+    <h2 id="pace-title">Keeping up in eight weeks</h2>
+    <p>This is a challenging class, as all chemistry courses tend to be, and the eight-week format moves quickly.</p>
+    <p>At this pace it is very difficult to catch up if you fall behind. Plan your time at the start of every week so you can complete your reading and assignments. A few habits help:</p>
+    <ul class="tips">
+      <li>Open the week's material early in the week, not the night before it is due.</li>
+      <li>Spread your study time over several days. Chemistry sticks better in regular, shorter sessions than in one long one.</li>
+      <li>Ask as soon as something does not make sense. A question in week 2 is much easier to sort out than the same question in week 6.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="contact-title">
+    <h2 id="contact-title">How to reach me</h2>
+    <div class="contact">
+      <div>
+        <p>The best way to reach me is through the 1:1 Chat with Prof messaging system. I will respond to any message as quickly as possible, typically within 24 hours.</p>
+        <p>There is also a separate message about 1:1 Chat on the course page.</p>
+      </div>
+      <a class="btn-chat" target="_blank" rel="noopener" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        Open 1:1 Chat with Prof
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="week-title">
+    <h2 id="week-title">How each week works</h2>
+    <p>Please look around the course and get acquainted with it as soon as you gain access. Every week follows the same pattern:</p>
+    <ol class="steps">
+      <li>
+        <h3>Read the announcement</h3>
+        <p>I post an announcement for every week. As a student, it is your responsibility to read the <span class="caps">ANNOUNCEMENTS</span>. This first week's announcement introduces the Introduction Forum, our first discussion.</p>
+      </li>
+      <li>
+        <h3>Open CONTENT</h3>
+        <p>Each week has a variety of items listed under the <span class="caps">CONTENT</span> link. Always follow what is posted there for that week.</p>
+      </li>
+      <li>
+        <h3>Finish by the end of the week</h3>
+        <p>Any work listed for a week is due at the end of that week.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="check-title">
+    <h2 id="check-title">Your first week</h2>
+    <p>Tick these off as you go. Your checks stay saved on this device.</p>
+    <div class="checklist">
+      <ul>
+        <li><label><input type="checkbox" id="c1"><span>Read this welcome page.</span></label></li>
+        <li><label><input type="checkbox" id="c2"><span>Look around the course and open <span class="caps">CONTENT</span> for Week 1.</span></label></li>
+        <li><label><input type="checkbox" id="c3"><span>Read the Week 1 announcement.</span></label></li>
+        <li><label><input type="checkbox" id="c4"><span>Find the 1:1 Chat with Prof link, so you know where to send questions.</span></label></li>
+        <li><label><input type="checkbox" id="c5"><span>Post in the Introduction Forum.</span></label></li>
+        <li><label><input type="checkbox" id="c6"><span>Block out study time for each of the eight weeks.</span></label></li>
+      </ul>
+      <div class="progress" aria-live="polite">
+        <span id="progress-text">0 of 6 done</span>
+        <div class="bar" aria-hidden="true"><i id="progress-bar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="services-title">
+    <h2 id="services-title">Other university services</h2>
+    <p>If you need to contact any of the university's other services and you can't find their contact information, let me know and I will try to locate a contact for you. The same goes for any other question you have: just ask.</p>
+  </section>
+
+  <section class="signoff" aria-label="Closing">
+    <p>I wish you all the best, and here's to a great eight weeks. Thank you, and I hope you enjoy this class.</p>
+    <p class="signature">Prof. John Picione</p>
+  </section>
+
+</main>
+<footer></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 1:1 Chat link =================
+     Paste this section's 1:1 Chat with Prof link between the quotes.
+     Both chat buttons appear once it is filled in; while it is empty they stay hidden. */
+  var CHAT_URL = "";
+
+  if (CHAT_URL) {
+    Array.prototype.forEach.call(document.querySelectorAll(".btn-chat"), function (a) { a.href = CHAT_URL; a.hidden = false; });
+    document.getElementById("chat-note").hidden = true;
+  }
+
+  /* ================= Molecule viewer ================= */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DEG = Math.PI / 180;
+
+  // CPK-style colors and display radii (angstroms). "Ha" is an acidic hydrogen, drawn in APUS gold.
+  var COLOR = { H: "#EEF1F4", Ha: "#FFC600", C: "#5A616B", N: "#4566E0", O: "#E23B40", Cl: "#35B24C" };
+  var RADIUS = { H: 0.27, Ha: 0.27, C: 0.40, N: 0.39, O: 0.38, Cl: 0.47 };
+
+  // Coordinates in angstroms. Ka and Kb values: OpenStax Chemistry 2e, Appendices H and I (25 °C).
+  // atoms: [element, x, y, z]; bonds: [atom, atom, order]; lone: { at: atom, d: direction }
+  var KA = "<i>K</i><sub>a</sub> at 25 °C", PKA = "p<i>K</i><sub>a</sub>";
+  var KB = "<i>K</i><sub>b</sub> at 25 °C", PKB = "p<i>K</i><sub>b</sub>";
+  var CB = "Conjugate base", CA = "Conjugate acid", MM = "Molar mass";
+  var ONE = "Gold H: the acidic proton", TWO = "Gold H atoms: the acidic protons";
+  var LP = "Pale lobe: the lone pair that accepts H<sup>+</sup>";
+
+  var MOLS = [
+    { formula: "HCl", name: "hydrochloric acid", kind: "Strong acid", key: ONE,
+      facts: [[KA, "Much greater than 1"], ["Ionization in water", "Essentially complete"], [CB, "Cl<sup>−</sup>"], [MM, "36.46 g/mol"]],
+      view: { yaw: 0.15, pitch: 0.25 },
+      atoms: [["Cl", -0.538, 0, 0], ["Ha", 0.737, 0, 0]], bonds: [[0, 1, 1]] },
+    { formula: "HCOOH", name: "formic acid", kind: "Weak acid", key: ONE,
+      facts: [[KA, "1.8 × 10<sup>−4</sup>"], [PKA, "3.74"], [CB, "HCOO<sup>−</sup>"], [MM, "46.03 g/mol"]],
+      view: { yaw: 0.15, pitch: 0.22 },
+      atoms: [["O", -0.689, 0.837, 0], ["C", 0.512, 0.238, 0], ["O", 0.625, -0.973, 0], ["Ha", -1.329, 0.095, 0], ["H", 1.329, 0.973, 0]],
+      bonds: [[0, 1, 1], [1, 2, 2], [0, 3, 1], [1, 4, 1]] },
+    { formula: "CH<sub>3</sub>COOH", name: "acetic acid", kind: "Weak acid", key: ONE,
+      facts: [[KA, "1.8 × 10<sup>−5</sup>"], [PKA, "4.74"], [CB, "CH<sub>3</sub>COO<sup>−</sup>"], [MM, "60.05 g/mol"]],
+      view: { yaw: 0.15, pitch: 0.22 },
+      atoms: [["C", -1.272, -0.415, 0], ["C", 0.171, -0.031, 0], ["O", 0.621, 1.101, 0], ["O", 0.986, -1.101, 0],
+        ["H", -1.502, -0.993, -0.898], ["H", -1.887, 0.490, 0], ["H", -1.502, -0.993, 0.898], ["Ha", 1.887, -0.714, 0]],
+      bonds: [[0, 1, 1], [1, 2, 2], [1, 3, 1], [0, 4, 1], [0, 5, 1], [0, 6, 1], [3, 7, 1]] },
+    { formula: "H<sub>2</sub>CO<sub>3</sub>", name: "carbonic acid", kind: "Weak acid, diprotic", key: TWO,
+      facts: [["<i>K</i><sub>a1</sub> at 25 °C", "4.3 × 10<sup>−7</sup>"], ["p<i>K</i><sub>a1</sub>", "6.37"], [CB, "HCO<sub>3</sub><sup>−</sup>"], [MM, "62.02 g/mol"]],
+      view: { yaw: 0.15, pitch: 0.22 },
+      atoms: [["O", -1.095, -0.987, 0], ["C", 0, -0.226, 0], ["O", 0, 0.987, 0], ["O", 1.095, -0.987, 0], ["Ha", -1.833, -0.349, 0], ["Ha", 1.833, -0.349, 0]],
+      bonds: [[0, 1, 1], [1, 2, 2], [1, 3, 1], [0, 4, 1], [3, 5, 1]] },
+    { formula: "HClO", name: "hypochlorous acid", kind: "Weak acid", key: ONE,
+      facts: [[KA, "2.9 × 10<sup>−8</sup>"], [PKA, "7.54"], [CB, "ClO<sup>−</sup>"], [MM, "52.46 g/mol"]],
+      view: { yaw: 0.15, pitch: 0.22 },
+      atoms: [["O", -0.500, -0.360, 0], ["Cl", 1.110, 0.154, 0], ["Ha", -0.984, 0.469, 0]], bonds: [[0, 1, 1], [0, 2, 1]] },
+    { formula: "NH<sub>3</sub>", name: "ammonia", kind: "Weak base", key: LP,
+      facts: [[KB, "1.8 × 10<sup>−5</sup>"], [PKB, "4.74"], [CA, "NH<sub>4</sub><sup>+</sup>"], [MM, "17.03 g/mol"]],
+      view: { yaw: 0.3, pitch: 0.38 },
+      atoms: [["N", 0, 0, 0], ["H", 0.812, -0.377, 0.469], ["H", -0.812, -0.377, 0.469], ["H", 0, -0.377, -0.937]],
+      bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]], lone: [{ at: 0, d: [0, 0.78, 0] }] },
+    { formula: "CH<sub>3</sub>NH<sub>2</sub>", name: "methylamine", kind: "Weak base", key: LP,
+      facts: [[KB, "4.4 × 10<sup>−4</sup>"], [PKB, "3.36"], [CA, "CH<sub>3</sub>NH<sub>3</sub><sup>+</sup>"], [MM, "31.06 g/mol"]],
+      view: { yaw: -0.55, pitch: 0.22 },
+      atoms: [["C", -0.685, -0.163, 0], ["N", 0.725, 0.183, 0], ["H", -0.815, -1.249, 0], ["H", -1.175, 0.249, -0.887], ["H", -1.175, 0.249, 0.887],
+        ["H", 1.175, -0.232, -0.815], ["H", 1.175, -0.232, 0.815]],
+      bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1], [1, 5, 1], [1, 6, 1]], lone: [{ at: 1, d: [0.065, 0.777, 0] }] }
+  ];
+  MOLS.forEach(function (m) { m.lone = m.lone || []; });
+
+  var canvas = document.getElementById("mol");
+  var ctx = canvas.getContext("2d");
+  var $ = function (id) { return document.getElementById(id); };
+  var caption = $("mol-caption");
+
+  var index = 0, userYaw = 0, userPitch = 0, sway = 0;
+  var fade = 1, fadeTarget = 1, pendingIndex = null;
+  var userTouched = false, dragging = false, lastX = 0, lastY = 0, resumeAt = 0;
+  var inView = true, W = 0, H = 0, dpr = 1;
+
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    var t = amt < 0 ? 0 : 255, f = Math.abs(amt);
+    r = Math.round((t - r) * f + r); g = Math.round((t - g) * f + g); b = Math.round((t - b) * f + b);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    W = Math.max(1, Math.round(rect.width * dpr));
+    H = Math.max(1, Math.round(rect.height * dpr));
+    canvas.width = W; canvas.height = H;
+    draw();
+  }
+
+  function setCaption(m) {
+    $("mol-formula").innerHTML = m.formula;
+    $("mol-name").textContent = m.name;
+    $("mol-kind").textContent = m.kind;
+    $("mol-facts").innerHTML = m.facts.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("");
+    $("mol-key").innerHTML = m.key;
+    userYaw = 0; userPitch = 0;
+    $("mol-count").textContent = (index + 1) + " of " + MOLS.length;
+    canvas.setAttribute("aria-label", "3D model of " + m.name + ", a " + m.kind.toLowerCase() + ". " + $("mol-key").textContent +
+      ". Use the arrow keys to turn it.");
+  }
+
+  function go(step) {
+    var next = (index + step + MOLS.length) % MOLS.length;
+    if (reduceMotion) { index = next; setCaption(MOLS[index]); draw(); return; }
+    pendingIndex = next; fadeTarget = 0;
+  }
+
+  function draw() {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    var m = MOLS[index];
+    // Gentle back-and-forth sway around a good starting view (never a full spin,
+    // so planar molecules are not shown edge-on); dragging adds to it.
+    var yaw = m.view.yaw + userYaw + (reduceMotion ? 0 : 0.35 * Math.sin(sway));
+    var pitch = Math.max(-1.45, Math.min(1.45, m.view.pitch + userPitch));
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    function rot(p) {
+      var x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+      var y2 = p[1] * cp - z1 * sp, z2 = p[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+    // Fit to canvas, but never blow small molecules up past a sensible size
+    var extent = 0;
+    m.atoms.forEach(function (a) { extent = Math.max(extent, Math.hypot(a[1], a[2], a[3]) + RADIUS[a[0]]); });
+    m.lone.forEach(function (l) { var o = m.atoms[l.at]; extent = Math.max(extent, Math.hypot(o[1] + l.d[0], o[2] + l.d[1], o[3] + l.d[2]) + 0.5); });
+    extent = Math.max(extent, 1.55);
+    var grow = 0.9 + 0.1 * fade;
+    var s = (Math.min(W, H) / 2) * 0.86 / extent * grow;
+    var P = 9; // perspective distance (angstroms)
+    function proj(p) { var k = P / (P - p[2]); return [W / 2 + p[0] * s * k, H / 2 - p[1] * s * k, k]; }
+
+    var items = [];
+    var pos = m.atoms.map(function (a) { return rot([a[1], a[2], a[3]]); });
+    m.atoms.forEach(function (a, i) { items.push({ kind: "atom", el: a[0], p: pos[i], z: pos[i][2] }); });
+    // Bonds leave from just inside each atom's surface, so they never cross its face
+    function surface(from, to, r) {
+      var d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]], f = 0.9 * r / Math.hypot(d[0], d[1], d[2]);
+      return [from[0] + d[0] * f, from[1] + d[1] * f, from[2] + d[2] * f];
+    }
+    m.bonds.forEach(function (bd) {
+      var a = pos[bd[0]], b = pos[bd[1]];
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      a = surface(a, mid, RADIUS[m.atoms[bd[0]][0]]); b = surface(b, mid, RADIUS[m.atoms[bd[1]][0]]);
+      items.push({ kind: "bond", el: m.atoms[bd[0]][0], a: a, b: mid, order: bd[2], z: (a[2] + mid[2]) / 2 });
+      items.push({ kind: "bond", el: m.atoms[bd[1]][0], a: b, b: mid, order: bd[2], z: (b[2] + mid[2]) / 2 });
+    });
+    m.lone.forEach(function (l) { var d = rot(l.d), o = pos[l.at]; items.push({ kind: "lp", o: o, d: d, z: o[2] + d[2] }); });
+    items.sort(function (u, v) { return u.z - v.z; });
+
+    ctx.globalAlpha = fade;
+    ctx.lineCap = "butt";
+    items.forEach(function (it) {
+      if (it.kind === "bond") {
+        var A = proj(it.a), B = proj(it.b), k = (A[2] + B[2]) / 2;
+        var dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+        var nx = -dy / len, ny = dx / len;
+        var offs = it.order === 2 ? [-0.12, 0.12] : [0];
+        var w = (it.order === 2 ? 0.11 : 0.17) * s * k;
+        offs.forEach(function (o) {
+          var ox = nx * o * s * k, oy = ny * o * s * k;
+          ctx.beginPath(); ctx.moveTo(A[0] + ox, A[1] + oy); ctx.lineTo(B[0] + ox, B[1] + oy);
+          ctx.strokeStyle = shade(COLOR[it.el], -0.45); ctx.lineWidth = w; ctx.stroke();
+          ctx.strokeStyle = shade(COLOR[it.el], 0.08); ctx.lineWidth = w * 0.5; ctx.stroke();
+        });
+      } else if (it.kind === "atom") {
+        var Q = proj(it.p), r = RADIUS[it.el] * s * Q[2];
+        var g = ctx.createRadialGradient(Q[0] - r * 0.38, Q[1] - r * 0.4, r * 0.08, Q[0], Q[1], r);
+        g.addColorStop(0, shade(COLOR[it.el], 0.6));
+        g.addColorStop(0.45, COLOR[it.el]);
+        g.addColorStop(1, shade(COLOR[it.el], -0.5));
+        ctx.beginPath(); ctx.arc(Q[0], Q[1], r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      } else {
+        // Lone pair: a soft lobe built from overlapping circles along its direction
+        [[0.42, 0.16], [0.66, 0.24], [0.9, 0.30], [1.08, 0.27]].forEach(function (seg) {
+          var q = [it.o[0] + it.d[0] * seg[0], it.o[1] + it.d[1] * seg[0], it.o[2] + it.d[2] * seg[0]];
+          var L = proj(q), rl = seg[1] * s * L[2];
+          var gl = ctx.createRadialGradient(L[0], L[1], 0, L[0], L[1], rl);
+          gl.addColorStop(0, "rgba(210,230,255,0.30)");
+          gl.addColorStop(0.7, "rgba(210,230,255,0.14)");
+          gl.addColorStop(1, "rgba(210,230,255,0)");
+          ctx.beginPath(); ctx.arc(L[0], L[1], rl, 0, Math.PI * 2); ctx.fillStyle = gl; ctx.fill();
+        });
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (inView) {
+      if (!reduceMotion && !dragging && now > resumeAt) sway += dt * 0.4;
+      if (fade !== fadeTarget) {
+        fade += (fadeTarget > fade ? 1 : -1) * dt * 4;
+        if (fade <= 0) { fade = 0; if (pendingIndex !== null) { index = pendingIndex; pendingIndex = null; setCaption(MOLS[index]); } fadeTarget = 1; }
+        if (fade >= 1 && fadeTarget === 1) fade = 1;
+      }
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function touched() {
+    if (!userTouched) { userTouched = true; caption.setAttribute("aria-live", "polite"); }
+  }
+
+  $("mol-next").addEventListener("click", function () { touched(); go(1); });
+  $("mol-prev").addEventListener("click", function () { touched(); go(-1); });
+
+  canvas.addEventListener("pointerdown", function (e) {
+    touched(); dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    userYaw += (e.clientX - lastX) * 0.012;
+    userPitch = Math.max(-1.6, Math.min(1.6, userPitch + (e.clientY - lastY) * 0.012));
+    lastX = e.clientX; lastY = e.clientY;
+    if (reduceMotion) draw();
+  });
+  function endDrag() { if (dragging) { dragging = false; resumeAt = performance.now() + 2500; } }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  canvas.addEventListener("keydown", function (e) {
+    var used = true;
+    if (e.key === "ArrowLeft") userYaw -= 0.18;
+    else if (e.key === "ArrowRight") userYaw += 0.18;
+    else if (e.key === "ArrowUp") userPitch = Math.max(-1.6, userPitch - 0.18);
+    else if (e.key === "ArrowDown") userPitch = Math.min(1.6, userPitch + 0.18);
+    else used = false;
+    if (used) { e.preventDefault(); touched(); resumeAt = performance.now() + 2500; draw(); }
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; }).observe(canvas);
+  }
+  if ("ResizeObserver" in window) { new ResizeObserver(resize).observe(canvas); }
+  else { window.addEventListener("resize", resize); }
+
+  setCaption(MOLS[0]);
+  resize();
+  requestAnimationFrame(loop);
+
+  /* ================= Week 1 checklist ================= */
+  var KEY = "gc2-8wk-welcome-checklist";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { saved = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".checklist input"));
+  function update() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    var text = $("progress-text");
+    if (n === boxes.length) { text.textContent = "All 6 done. You're set for Week 1."; text.className = "done-msg"; }
+    else { text.textContent = n + " of " + boxes.length + " done"; text.className = ""; }
+    $("progress-bar").style.width = (n / boxes.length * 100) + "%";
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener("change", function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>
+</body>
+</html>
